@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -43,6 +43,12 @@
   "events": [],
   "announcements": [
     {
+      "id": "hosgeldin-1",
+      "emoji": "👋",
+      "title": "Oyunpuf'a hoş geldin!",
+      "text": "Onlarca mini oyun seni bekliyor. İyi eğlenceler!"
+    },
+    {
       "id": "v11-hosgeldin",
       "emoji": "🎉",
       "title": "Oyunpuf 1.1 yayında!",
@@ -55,5 +61,5 @@
     "badges": {}
   },
   "games": [],
-  "publishedAt": "2026-12-05T13:18:37.809Z"
+  "publishedAt": "2026-12-05T14:11:41.200Z"
 }
