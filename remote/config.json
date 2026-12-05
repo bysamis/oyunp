@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 2,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -41,12 +41,19 @@
     "expertStrength": 1
   },
   "events": [],
-  "announcements": [],
+  "announcements": [
+    {
+      "id": "v11-hosgeldin",
+      "emoji": "🎉",
+      "title": "Oyunpuf 1.1 yayında!",
+      "text": "Yeni 3D arabalar, iskelet canavarlar ve daha akıcı oyunlar seni bekliyor."
+    }
+  ],
   "catalog": {
     "order": [],
     "hidden": [],
     "badges": {}
   },
   "games": [],
-  "publishedAt": "2026-11-17T20:40:07.473Z"
+  "publishedAt": "2026-12-05T13:18:37.809Z"
 }
