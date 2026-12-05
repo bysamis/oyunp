@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 4,
+  "version": 5,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -64,10 +64,17 @@
     "badges": {}
   },
   "games": [],
-  "publishedAt": "2026-12-05T14:30:31.375Z",
+  "publishedAt": "2026-12-05T16:07:09.641Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
     "button": "👑 Reklamsız oyna"
+  },
+  "rewards": {
+    "freeCoins": 25,
+    "freeDaily": 6,
+    "homeButton": 1,
+    "goMultiplier": 2,
+    "wheelAdSpins": 2
   }
 }
