@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bilgi Yarışı</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1a5c;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+canvas{display:block;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas>
+<script>
+const QB = [["🐾", "Hangi hayvan en uzun boyludur?", "Zürafa", "Fil", "Deve", "At"], ["🐾", "Penguenler hangi kıtada en çok yaşar?", "Antarktika", "Afrika", "Avrupa", "Asya"], ["🐾", "Arılar hangi besini üretir?", "Bal", "Süt", "Peynir", "Reçel"], ["🐾", "Hangisi bir memelidir?", "Yunus", "Köpek balığı", "Ahtapot", "Ton balığı"], ["🐾", "Kurbağa yavrusuna ne denir?", "İribaş", "Kuzu", "Civciv", "Buzağı"], ["🐾", "Hangi hayvanın sırtında hörgüç vardır?", "Deve", "Zebra", "Kanguru", "Kaplan"], ["🐾", "Örümceğin kaç bacağı vardır?", "8", "6", "10", "4"], ["🐾", "Böceklerin kaç bacağı vardır?", "6", "8", "4", "10"], ["🐾", "Hangi hayvan kış uykusuna yatar?", "Ayı", "Aslan", "Zürafa", "Zebra"], ["🐾", "Kanguru hangi ülkeyle özdeşleşmiştir?", "Avustralya", "Brezilya", "Kanada", "Hindistan"], ["🐾", "Hangi kuş uçamaz?", "Devekuşu", "Kartal", "Serçe", "Martı"], ["🐾", "İneğin yavrusuna ne denir?", "Buzağı", "Kuzu", "Oğlak", "Tay"], ["🐾", "Atın yavrusuna ne denir?", "Tay", "Buzağı", "Kuzu", "Yavru kedi"], ["🐾", "Dünyanın en büyük hayvanı hangisidir?", "Mavi balina", "Fil", "Köpek balığı", "Zürafa"], ["🐾", "Hangi hayvan renk değiştirerek saklanmasıyla ünlüdür?", "Bukalemun", "Tavşan", "Baykuş", "Kirpi"], ["🐾", "Arılar balı nerede saklar?", "Petekte", "Yuvada", "Toprakta", "Kabukta"], ["🐾", "Hangi hayvanın dikenleri vardır?", "Kirpi", "Tavşan", "Sincap", "Köstebek"], ["🐾", "Ahtapotun kaç kolu vardır?", "8", "6", "10", "12"], ["🐾", "Karada yaşayan en hızlı hayvan hangisidir?", "Çita", "Aslan", "At", "Tavşan"], ["🐾", "Hangi hayvan suda ve karada yaşayabilir?", "Kurbağa", "Kedi", "Kartal", "Fil"], ["🐾", "Baykuşlar genellikle ne zaman aktiftir?", "Gece", "Öğle", "Sabah erken", "Hiçbir zaman"], ["🐾", "Kelebekler hangi evreden çıkar?", "Koza", "Yumurta kabuğu", "Yuva", "Kovan"], ["🐾", "Hangi hayvan \"ormanlar kralı\" diye bilinir?", "Aslan", "Fil", "Ayı", "Kurt"], ["🐾", "Pandalar en çok ne yer?", "Bambu", "Balık", "Et", "Muz"], ["🐾", "Hangisi bir sürüngendir?", "Kaplumbağa", "Kurbağa", "Yunus", "Penguen"], ["🐾", "Köpek balıkları nefes almak için neyi kullanır?", "Solungaç", "Akciğer", "Deri", "Burun"], ["🐾", "Hangi hayvan yumurta ile çoğalır?", "Tavuk", "İnek", "Kedi", "Köpek"], ["🐾", "Fillerin uzun burnuna ne denir?", "Hortum", "Gaga", "Yele", "Pençe"], ["🔬", "Su kaç derecede donar?", "0 °C", "10 °C", "100 °C", "-50 °C"], ["🔬", "Su deniz seviyesinde kaç derecede kaynar?", "100 °C", "50 °C", "0 °C", "200 °C"], ["🔬", "Bitkiler güneş ışığıyla besin üretmesine ne denir?", "Fotosentez", "Erime", "Buharlaşma", "Sindirim"], ["🔬", "Gökkuşağında kaç renk vardır?", "7", "5", "6", "9"], ["🔬", "İnsan vücudunda kanı pompalayan organ hangisidir?", "Kalp", "Akciğer", "Mide", "Böbrek"], ["🔬", "Nefes alıp vermemizi sağlayan organ hangisidir?", "Akciğer", "Kalp", "Karaciğer", "Mide"], ["🔬", "Mıknatıs hangisini çeker?", "Demir", "Tahta", "Plastik", "Cam"], ["🔬", "Suyun buhar hâline geçmesine ne denir?", "Buharlaşma", "Donma", "Erime", "Yoğuşma"], ["🔬", "Buzun su hâline geçmesine ne denir?", "Erime", "Donma", "Buharlaşma", "Yanma"], ["🔬", "Bitkiler hangi gazı dışarı verir?", "Oksijen", "Karbonmonoksit", "Helyum", "Azot"], ["🔬", "Ses en hızlı hangisinde yayılır?", "Katı", "Sıvı", "Gaz", "Boşluk"], ["🔬", "Işık mı ses mi daha hızlıdır?", "Işık", "Ses", "İkisi aynı", "Hiçbiri"], ["🔬", "İnsanın kaç duyusu vardır?", "5", "3", "7", "4"], ["🔬", "Kemiklerimizi güçlendiren mineral hangisidir?", "Kalsiyum", "Şeker", "Tuz", "Yağ"], ["🔬", "Dişlerimizi günde en az kaç kez fırçalamalıyız?", "2", "1", "5", "Hiç"], ["🔬", "Termometre neyi ölçer?", "Sıcaklık", "Ağırlık", "Uzunluk", "Zaman"], ["🔬", "Gök gürültüsünden önce genellikle ne görülür?", "Şimşek", "Gökkuşağı", "Kar", "Sis"], ["🔬", "Bulutlar neyden oluşur?", "Su damlacıkları", "Pamuk", "Duman", "Kum"], ["🔬", "Yetişkin bir insanın kaç dişi vardır?", "32", "20", "28", "40"], ["🔬", "Yerçekimini elmayla ilişkilendirilen bilim insanı kimdir?", "Isaac Newton", "Albert Einstein", "Galileo Galilei", "Thomas Edison"], ["🔬", "Ampulün yaygınlaşmasını sağlayan mucit kimdir?", "Thomas Edison", "Isaac Newton", "Marie Curie", "Nikola Tesla"], ["🔬", "Kırmızı ile sarı karışınca hangi renk olur?", "Turuncu", "Yeşil", "Mor", "Pembe"], ["🔬", "Mavi ile sarı karışınca hangi renk olur?", "Yeşil", "Turuncu", "Mor", "Kahverengi"], ["🔬", "Kırmızı ile mavi karışınca hangi renk olur?", "Mor", "Yeşil", "Turuncu", "Sarı"], ["🔬", "Pusulanın iğnesi hangi yönü gösterir?", "Kuzey", "Güney", "Doğu", "Batı"], ["🚀", "Güneş sistemindeki en büyük gezegen hangisidir?", "Jüpiter", "Dünya", "Mars", "Venüs"], ["🚀", "\"Kızıl gezegen\" diye bilinen gezegen hangisidir?", "Mars", "Jüpiter", "Satürn", "Merkür"], ["🚀", "Güneş'e en yakın gezegen hangisidir?", "Merkür", "Venüs", "Dünya", "Mars"], ["🚀", "Halkalarıyla ünlü gezegen hangisidir?", "Satürn", "Mars", "Merkür", "Dünya"], ["🚀", "Dünya'nın doğal uydusu hangisidir?", "Ay", "Mars", "Güneş", "Venüs"], ["🚀", "Güneş bir ...", "Yıldızdır", "Gezegendir", "Uydudur", "Kuyruklu yıldızdır"], ["🚀", "Ay'a ilk ayak basan insan kimdir?", "Neil Armstrong", "Yuri Gagarin", "Buzz Aldrin", "Michael Collins"], ["🚀", "Uzaya çıkan ilk insan kimdir?", "Yuri Gagarin", "Neil Armstrong", "Elon Musk", "Galileo"], ["🚀", "Dünya kendi etrafında kaç saatte döner?", "Yaklaşık 24", "12", "48", "365"], ["🚀", "Dünya Güneş'in etrafını yaklaşık kaç günde döner?", "365", "30", "100", "24"], ["🚀", "Güneş sisteminde kaç gezegen vardır?", "8", "9", "7", "10"], ["🚀", "Gece gökyüzünde görülen yıldız kümelerine ne denir?", "Takımyıldız", "Gezegen", "Uydu", "Bulut"], ["🚀", "Astronotların uzayda giydiği özel kıyafete ne denir?", "Uzay giysisi", "Dalgıç elbisesi", "Yağmurluk", "Önlük"], ["🚀", "Gezegenimizin adı nedir?", "Dünya", "Mars", "Venüs", "Neptün"], ["🇹🇷", "Türkiye'nin başkenti neresidir?", "Ankara", "İstanbul", "İzmir", "Bursa"], ["🇹🇷", "Türkiye'nin en kalabalık şehri hangisidir?", "İstanbul", "Ankara", "İzmir", "Antalya"], ["🇹🇷", "Türkiye'nin en yüksek dağı hangisidir?", "Ağrı Dağı", "Uludağ", "Erciyes", "Palandöken"], ["🇹🇷", "Türkiye'nin en büyük gölü hangisidir?", "Van Gölü", "Tuz Gölü", "Eğirdir Gölü", "Beyşehir Gölü"], ["🇹🇷", "Tamamı Türkiye'de olan en uzun nehir hangisidir?", "Kızılırmak", "Sakarya", "Fırat", "Yeşilırmak"], ["🇹🇷", "Türkiye Cumhuriyeti hangi yılda kuruldu?", "1923", "1920", "1938", "1919"], ["🇹🇷", "Türkiye Cumhuriyeti'nin kurucusu kimdir?", "Mustafa Kemal Atatürk", "İsmet İnönü", "Fatih Sultan Mehmet", "Kanuni Sultan Süleyman"], ["🇹🇷", "İstanbul'u 1453'te fetheden padişah kimdir?", "Fatih Sultan Mehmet", "Kanuni Sultan Süleyman", "Yavuz Sultan Selim", "Osman Gazi"], ["🇹🇷", "İstiklal Marşı'nın şairi kimdir?", "Mehmet Akif Ersoy", "Nazım Hikmet", "Yunus Emre", "Orhan Veli"], ["🇹🇷", "23 Nisan hangi bayramdır?", "Ulusal Egemenlik ve Çocuk Bayramı", "Cumhuriyet Bayramı", "Zafer Bayramı", "Gençlik ve Spor Bayramı"], ["🇹🇷", "29 Ekim hangi bayramdır?", "Cumhuriyet Bayramı", "Zafer Bayramı", "Çocuk Bayramı", "Gençlik ve Spor Bayramı"], ["🇹🇷", "19 Mayıs hangi bayramdır?", "Atatürk'ü Anma, Gençlik ve Spor Bayramı", "Cumhuriyet Bayramı", "Zafer Bayramı", "Çocuk Bayramı"], ["🇹🇷", "Türk bayrağında hangi renkler vardır?", "Kırmızı ve beyaz", "Mavi ve beyaz", "Yeşil ve kırmızı", "Sarı ve kırmızı"], ["🇹🇷", "Kapadokya'nın ünlü kaya oluşumlarına ne denir?", "Peri bacaları", "Travertenler", "Mağaralar", "Kanyonlar"], ["🇹🇷", "Pamukkale hangi ilimizdedir?", "Denizli", "Antalya", "Muğla", "Konya"], ["🇹🇷", "Mevlana Müzesi hangi şehirdedir?", "Konya", "Bursa", "Sivas", "Kayseri"], ["🇹🇷", "İstanbul'da Avrupa ile Asya'yı ayıran boğaz hangisidir?", "İstanbul Boğazı", "Çanakkale Boğazı", "Cebelitarık", "Süveyş"], ["🇹🇷", "Türkiye kaç denizle çevrilidir?", "3", "2", "4", "1"], ["🇹🇷", "Türkiye'nin kuzeyindeki deniz hangisidir?", "Karadeniz", "Akdeniz", "Ege Denizi", "Marmara Denizi"], ["🇹🇷", "Tamamı Türkiye sınırları içinde olan deniz hangisidir?", "Marmara Denizi", "Karadeniz", "Akdeniz", "Ege Denizi"], ["🇹🇷", "Türkiye'de kaç il vardır?", "81", "79", "67", "90"], ["🇹🇷", "Ayasofya hangi şehirdedir?", "İstanbul", "Ankara", "Edirne", "Trabzon"], ["🇹🇷", "Anıtkabir hangi şehirdedir?", "Ankara", "İstanbul", "Samsun", "İzmir"], ["🇹🇷", "Türk lirasının simgesi hangisidir?", "₺", "$", "€", "£"], ["🇹🇷", "Uludağ hangi ilimizdedir?", "Bursa", "Bolu", "Kayseri", "Erzurum"], ["🇹🇷", "Nemrut Dağı'ndaki dev heykeller hangi ilimizdedir?", "Adıyaman", "Mardin", "Van", "Hatay"], ["🇹🇷", "Truva Antik Kenti hangi ilimizdedir?", "Çanakkale", "İzmir", "Aydın", "Antalya"], ["🇹🇷", "\"Hayatta en hakiki mürşit ilimdir\" sözü kime aittir?", "Mustafa Kemal Atatürk", "Yunus Emre", "Mevlana", "Nasreddin Hoca"], ["🇹🇷", "Fıkralarıyla ünlü Nasreddin Hoca hangi ilimizle özdeşleşmiştir?", "Akşehir (Konya)", "Bursa", "Trabzon", "Edirne"], ["🇹🇷", "Karagöz ile Hacivat ne tür bir sanattır?", "Gölge oyunu", "Opera", "Bale", "Heykel"], ["🌍", "Dünyanın en büyük okyanusu hangisidir?", "Büyük Okyanus (Pasifik)", "Atlas Okyanusu", "Hint Okyanusu", "Arktik Okyanusu"], ["🌍", "Dünyanın en büyük çölü hangisidir? (sıcak çöller)", "Sahra", "Gobi", "Kalahari", "Atacama"], ["🌍", "Dünyanın en yüksek dağı hangisidir?", "Everest", "Ağrı Dağı", "Alpler", "Kilimanjaro"], ["🌍", "Eyfel Kulesi hangi şehirdedir?", "Paris", "Londra", "Roma", "Berlin"], ["🌍", "Çin Seddi hangi ülkededir?", "Çin", "Japonya", "Hindistan", "Moğolistan"], ["🌍", "Piramitleriyle ünlü ülke hangisidir?", "Mısır", "İtalya", "Yunanistan", "İspanya"], ["🌍", "Japonya'nın başkenti neresidir?", "Tokyo", "Pekin", "Seul", "Osaka"], ["🌍", "İtalya'nın başkenti neresidir?", "Roma", "Milano", "Venedik", "Napoli"], ["🌍", "Almanya'nın başkenti neresidir?", "Berlin", "Münih", "Hamburg", "Viyana"], ["🌍", "İngiltere'nin başkenti neresidir?", "Londra", "Manchester", "Dublin", "Liverpool"], ["🌍", "Fransa'nın başkenti neresidir?", "Paris", "Lyon", "Marsilya", "Brüksel"], ["🌍", "Rusya'nın başkenti neresidir?", "Moskova", "St. Petersburg", "Kiev", "Minsk"], ["🌍", "Azerbaycan'ın başkenti neresidir?", "Bakü", "Tiflis", "Erivan", "Taşkent"], ["🌍", "Dünyada kaç kıta vardır?", "7", "5", "6", "8"], ["🌍", "Amazon Ormanları'nın büyük bölümü hangi ülkededir?", "Brezilya", "Meksika", "Kanada", "Mısır"], ["🌍", "Kutup ayıları hangi bölgede yaşar?", "Kuzey Kutbu", "Güney Kutbu", "Sahra", "Amazon"], ["🌍", "Venedik hangi ulaşım aracıyla ünlüdür?", "Gondol", "Tramvay", "Teleferik", "Deve"], ["🌍", "Big Ben saat kulesi hangi şehirdedir?", "Londra", "Paris", "Madrid", "Amsterdam"], ["🌍", "Özgürlük Heykeli hangi şehirdedir?", "New York", "Los Angeles", "Londra", "Paris"], ["🌍", "Hangi ülke çok sayıda lalesi ve yel değirmenleriyle ünlüdür?", "Hollanda", "Mısır", "Brezilya", "Hindistan"], ["🌍", "Dünyanın en uzun nehirlerinden biri olan Nil hangi kıtadadır?", "Afrika", "Asya", "Avrupa", "Güney Amerika"], ["🌍", "Avustralya'nın başkenti neresidir?", "Kanberra", "Sidney", "Melbourne", "Perth"], ["🔢", "5 + 7 kaçtır?", "12", "11", "13", "14"], ["🔢", "9 × 6 kaçtır?", "54", "56", "45", "63"], ["🔢", "100 − 37 kaçtır?", "63", "73", "67", "57"], ["🔢", "Bir düzine kaç tanedir?", "12", "10", "6", "20"], ["🔢", "Bir saatte kaç dakika vardır?", "60", "100", "30", "24"], ["🔢", "Bir günde kaç saat vardır?", "24", "12", "60", "48"], ["🔢", "Bir haftada kaç gün vardır?", "7", "5", "10", "6"], ["🔢", "Bir yılda kaç ay vardır?", "12", "10", "11", "13"], ["🔢", "Üçgenin kaç kenarı vardır?", "3", "4", "5", "6"], ["🔢", "Altıgenin kaç kenarı vardır?", "6", "5", "8", "7"], ["🔢", "Bir karenin tüm kenarları ...", "Eşittir", "Farklıdır", "Eğridir", "Yoktur"], ["🔢", "1 metre kaç santimetredir?", "100", "10", "1000", "50"], ["🔢", "1 kilogram kaç gramdır?", "1000", "100", "10", "500"], ["🔢", "25'in yarısı kaçtır?", "12,5", "12", "13", "15"], ["🔢", "Hangisi çift sayıdır?", "14", "7", "21", "9"], ["🔢", "8 × 8 kaçtır?", "64", "56", "72", "48"], ["🔢", "72 ÷ 8 kaçtır?", "9", "8", "7", "6"], ["🔢", "Roma rakamıyla X kaçtır?", "10", "5", "50", "100"], ["🔢", "Bir dik açı kaç derecedir?", "90", "45", "180", "360"], ["🔢", "3, 6, 9, 12 ... sıradaki sayı nedir?", "15", "14", "13", "18"], ["🔢", "Saat 15:00, öğleden sonra saat kaçtır?", "3", "5", "1", "15"], ["🔢", "0'dan büyük en küçük tam sayı hangisidir?", "1", "0", "-1", "2"], ["🔢", "50 kuruş kaç liranın yarısıdır?", "1", "2", "5", "10"], ["🔢", "7 × 7 kaçtır?", "49", "42", "56", "77"], ["⚽", "Bir futbol takımı sahaya kaç oyuncuyla çıkar?", "11", "9", "7", "12"], ["⚽", "Basketbolda bir takım sahada kaç oyuncuyla oynar?", "5", "6", "7", "11"], ["⚽", "Voleybolda bir takım sahada kaç oyuncuyla oynar?", "6", "5", "7", "11"], ["⚽", "Olimpiyat halkaları kaç tanedir?", "5", "4", "6", "7"], ["⚽", "Tenis hangi aletle oynanır?", "Raket", "Sopa", "Ayak", "Kürek"], ["⚽", "Satrançta karşı tarafı mat etmek için hangi taş hedef alınır?", "Şah", "Vezir", "Kale", "Piyon"], ["⚽", "Satranç tahtasında kaç kare vardır?", "64", "100", "36", "81"], ["⚽", "Hangi sporda \"smaç\" yapılır?", "Basketbol", "Yüzme", "Satranç", "Golf"], ["⚽", "Bir maraton yaklaşık kaç kilometredir?", "42", "10", "21", "100"], ["⚽", "Hangi spor buz üzerinde kayarak yapılır?", "Buz pateni", "Yüzme", "Basketbol", "Tenis"], ["⚽", "Kızma Birader oyununda ilerlemek için ne atılır?", "Zar", "Top", "Kart", "Ok"], ["🍎", "Hangisi bir meyvedir?", "Elma", "Havuç", "Patates", "Ispanak"], ["🍎", "Hangisi bir sebzedir?", "Brokoli", "Muz", "Kiraz", "Üzüm"], ["🍎", "Turşu yapmak için en çok ne kullanılır?", "Salatalık", "Muz", "Çilek", "Karpuz"], ["🍎", "Ekmek en çok hangi tahıldan yapılır?", "Buğday", "Pirinç", "Mısır", "Yulaf"], ["🍎", "Pilav genellikle neyle yapılır?", "Pirinç", "Mercimek", "Fasulye", "Nohut"], ["🍎", "Yoğurt neyden yapılır?", "Süt", "Un", "Şeker", "Yumurta"], ["🍎", "Hangi meyvenin dışı yeşil, içi kırmızıdır?", "Karpuz", "Kavun", "Muz", "Portakal"], ["🍎", "Patlamış mısır neyden yapılır?", "Mısır", "Buğday", "Pirinç", "Fasulye"], ["🍎", "Hangisi turunçgillerdendir?", "Portakal", "Elma", "Armut", "Muz"], ["🍎", "Bal yapan böcek hangisidir?", "Arı", "Sinek", "Karınca", "Kelebek"], ["🎨", "Leonardo da Vinci'nin ünlü tablosu hangisidir?", "Mona Lisa", "Yıldızlı Gece", "Çığlık", "Ayçiçekleri"], ["🎨", "\"Yıldızlı Gece\" tablosunu kim yapmıştır?", "Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Claude Monet"], ["🎨", "Piyanoda kaç tuş vardır? (standart piyano)", "88", "52", "100", "64"], ["🎨", "Hangisi telli bir çalgıdır?", "Bağlama", "Davul", "Flüt", "Zil"], ["🎨", "Hangisi üflemeli bir çalgıdır?", "Flüt", "Gitar", "Keman", "Davul"], ["🎨", "Ana renkler hangileridir?", "Kırmızı, sarı, mavi", "Yeşil, mor, turuncu", "Siyah, beyaz, gri", "Pembe, kahverengi, mor"], ["🎨", "Notalar kaç tanedir? (do, re, mi...)", "7", "5", "8", "12"], ["🎨", "Kitap yazan kişiye ne denir?", "Yazar", "Ressam", "Heykeltıraş", "Besteci"], ["🎨", "Resim yapan kişiye ne denir?", "Ressam", "Yazar", "Aşçı", "Pilot"], ["💡", "Trafik ışığında \"dur\" anlamına gelen renk hangisidir?", "Kırmızı", "Yeşil", "Sarı", "Mavi"], ["💡", "Acil durumda Türkiye'de aranacak numara hangisidir?", "112", "911", "100", "155"], ["💡", "Bir yılda kaç mevsim vardır?", "4", "3", "5", "12"], ["💡", "Hangi mevsimde kar yağar?", "Kış", "Yaz", "İlkbahar", "Hiçbiri"], ["💡", "Yaprakların döküldüğü mevsim hangisidir?", "Sonbahar", "İlkbahar", "Yaz", "Hiçbiri"], ["💡", "Gece gökyüzünde parlayan ve şekli değişen gök cismi hangisidir?", "Ay", "Güneş", "Bulut", "Gökkuşağı"], ["💡", "Hangisi geri dönüştürülebilir?", "Cam şişe", "Muz kabuğu", "Yemek artığı", "Yaprak"], ["💡", "Kâğıt neyden yapılır?", "Ağaç", "Taş", "Cam", "Metal"], ["💡", "Mektup göndermek için hangi kurum kullanılır?", "PTT", "Banka", "Okul", "Hastane"], ["💡", "Alfabemizde kaç harf vardır? (Türkçe)", "29", "26", "28", "30"], ["💡", "Türkçede kaç sesli harf vardır?", "8", "5", "6", "10"], ["💡", "Klavyede boşluk bırakmak için hangi tuş kullanılır?", "Boşluk (Space)", "Enter", "Shift", "Esc"], ["💡", "Hangi gün haftanın ilk iş günüdür?", "Pazartesi", "Pazar", "Cuma", "Cumartesi"], ["💡", "Hangisi bir ulaşım aracı değildir?", "Masa", "Otobüs", "Uçak", "Gemi"], ["💡", "Uçakları kim kullanır?", "Pilot", "Kaptan", "Şoför", "Makinist"], ["💡", "Gemileri kim yönetir?", "Kaptan", "Pilot", "Şoför", "Hakem"], ["💡", "Hasta olunca hangi uzmana gideriz?", "Doktor", "Mimar", "Avukat", "Terzi"], ["💡", "Evleri kim tasarlar?", "Mimar", "Doktor", "Aşçı", "Pilot"], ["💡", "Futbol maçını kim yönetir?", "Hakem", "Kaleci", "Teknik direktör", "Seyirci"]];
+(async function(){
+'use strict';
+const OPx = window.OyunPark || {ready:async()=>OPx,level:1,online:null,setHud(){},sfx(){},gameOver(o){console.log('over',JSON.stringify(o))},onPause(){},onResume(){},onRestart(){},onContinue(){}};
+const OP = await OPx.ready();
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){ DPR=Math.min(devicePixelRatio||1,3); W=innerWidth; H=innerHeight; cv.width=W*DPR|0; cv.height=H*DPR|0; }
+const COLORS=['#ff4d6d','#3a86ff','#2dc653','#ffb703'];
+const BTN=[['#ef233c','#b5152a','▲'],['#3a86ff','#2462c4','◆'],['#f4a300','#c07f00','●'],['#2dc653','#1f9a3d','■']];
+const FONT=(w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+const back=t=>{t=Math.min(1,Math.max(0,t));const c1=1.7,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
+function rr(x,y,w,h,r){w=Math.max(0,w);h=Math.max(0,h);r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();}
+function wrap(text,maxW){ const words=text.split(' '),lines=[];let cur=''; for(const w of words){const t=cur?cur+' '+w:w; if(cx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;} else cur=t;} if(cur)lines.push(cur); return lines; }
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const ON=OP.online, HOST=!ON||ON.me===0;
+const N=ON?Math.max(2,Math.min(4,ON.n)):4, ME=ON?ON.me:0;
+const names=ON?ON.names.slice(0,N).map((s,i)=>s||('Oyuncu '+(i+1))):['Sen','Tekno','Lavi','Buzi'];
+const level=OP.level||1;
+const NQ=10, QTIME=12000, REV=2700, COUNT=2600;
+let paused=false;
+let seed, qs, phase, qi, qStart, phaseAt, answers, scores, gains, myPick, endAt, hiSeen, hiTimer, botPlan, lastHi=0, gotSetup=false, sentOver=false;
+
+function build(sd){ seed=sd; const r=rng(sd); const idx=QB.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=(r()*(i+1))|0;[idx[i],idx[j]]=[idx[j],idx[i]];}
+  qs=idx.slice(0,NQ).map(i=>{const q=QB[i]; const order=[0,1,2,3]; for(let k=3;k>0;k--){const j=(r()*(k+1))|0;[order[k],order[j]]=[order[j],order[k]];} return {cat:q[0],text:q[1],opts:order.map(o=>q[2+o]),correct:order.indexOf(0)};});
+}
+function reset(){
+  phase='wait'; qi=-1; scores=new Array(N).fill(0); gains=new Array(N).fill(0); answers={}; myPick=-1; endAt=0; sentOver=false; gotSetup=false;
+  hiSeen=new Set([ME]); phaseAt=performance.now(); qs=null;
+  if(HOST){ build((Math.random()*2**31)|0); gotSetup=true; }
+  hud();
+}
+function hud(){ OP.setHud({score:scores[ME], extra: qi>=0 ? `Soru ${Math.min(qi+1,NQ)}/${NQ}` : 'Bilgi Yarışı'}); }
+function startCount(){ phase='count'; phaseAt=performance.now(); }
+function startQ(i){ qi=i; phase='q'; qStart=performance.now(); phaseAt=qStart; answers={}; myPick=-1; gains=new Array(N).fill(0); OP.sfx('swap');
+  if(!ON){ botPlan=[]; const acc=Math.min(0.85,0.42+0.05*level); for(let p=1;p<N;p++){ const ok=Math.random()<acc; let c=qs[i].correct; if(!ok){ c=(c+1+((Math.random()*3)|0))%4; } botPlan.push({p,c,ms:1800+Math.random()*8000}); } }
+  hud(); }
+function points(a,q){ return a && a.c===q.correct ? 50+Math.round(50*Math.max(0,1-a.ms/QTIME)) : 0; }
+function reveal(auth){ // auth: {p:[c,ms]} (online'da kurucudan gelir)
+  const q=qs[qi]; if(auth){ answers={}; for(const k in auth) answers[k]={c:auth[k][0],ms:auth[k][1]}; }
+  for(let p=0;p<N;p++){ gains[p]=points(answers[p],q); scores[p]+=gains[p]; }
+  phase='rev'; phaseAt=performance.now();
+  const mine=answers[ME]; OP.sfx(mine&&mine.c===q.correct?'coin':'wrong'); hud();
+}
+function finish(){ phase='end'; phaseAt=performance.now(); endAt=phaseAt;
+  const best=Math.max(...scores), win=scores.filter(s=>s===best).length===1?scores.indexOf(best):-1;
+  OP.sfx(win===ME?'win':'lose');
+  setTimeout(()=>{ if(sentOver) return; sentOver=true;
+    if(ON) OP.gameOver({winner:win,title:win===-1?'Berabere!':names[win]+' kazandı!'});
+    else OP.gameOver({score:scores[0],win:win===0}); },3200);
+}
+// ---------- online ----------
+function send(m){ if(ON) ON.send(m); }
+if(ON) ON.on(m=>{
+  if(!m||typeof m!=='object') return;
+  if(HOST){
+    if(m.t==='hi'){ hiSeen.add(m.from); send({t:'setup',seed,qi,sc:scores}); }
+    else if(m.t==='ans' && phase==='q' && m.q===qi && answers[m.from]===undefined && m.c>=0&&m.c<4){ answers[m.from]={c:m.c,ms:Math.min(QTIME,Math.max(0,+m.ms||QTIME))}; }
+  } else {
+    if(m.t==='setup' && (!gotSetup || m.seed!==seed)){ build(m.seed); gotSetup=true; if(Array.isArray(m.sc)) scores=m.sc.slice(0,N); }
+    else if(m.t==='count' && gotSetup){ startCount(); }
+    else if(m.t==='q' && gotSetup){ if(Array.isArray(m.sc)) scores=m.sc.slice(0,N); startQ(m.i); }
+    else if(m.t==='rev' && gotSetup && m.i===qi && phase==='q'){ reveal(m.a); }
+    else if(m.t==='ans' && phase==='q' && m.q===qi){ answers[m.from]={c:m.c,ms:m.ms}; }
+    else if(m.t==='end' && gotSetup){ if(Array.isArray(m.sc)) scores=m.sc.slice(0,N); finish(); }
+  }
+});
+function pick(c){
+  if(phase!=='q'||myPick>=0) return;
+  const ms=Math.round(performance.now()-qStart); myPick=c; answers[ME]={c,ms}; OP.sfx('tap');
+  send({t:'ans',q:qi,c,ms});
+}
+// ---------- akış (kurucu / tek kişi) ----------
+function hostTick(t){
+  if(phase==='wait'){ if(!ON || hiSeen.size>=N || t-phaseAt>6000){ startCount(); send({t:'count'}); } }
+  else if(phase==='count'){ if(t-phaseAt>COUNT){ startQ(0); send({t:'q',i:0,sc:scores}); } }
+  else if(phase==='q'){
+    if(!ON) for(const b of botPlan) if(answers[b.p]===undefined && t-qStart>=b.ms) answers[b.p]={c:b.c,ms:Math.round(b.ms)};
+    const all=Object.keys(answers).length>=N;
+    if(all || t-qStart>=QTIME){ const a={}; for(const k in answers) a[k]=[answers[k].c,answers[k].ms]; reveal(null); send({t:'rev',i:qi,a}); }
+  }
+  else if(phase==='rev'){ if(t-phaseAt>REV){ if(qi+1<NQ){ startQ(qi+1); send({t:'q',i:qi,sc:scores}); } else { finish(); send({t:'end',sc:scores}); } } }
+}
+function guestTick(t){ if(!gotSetup && t-lastHi>1500){ lastHi=t; send({t:'hi'}); } }
+
+// ---------- çizim ----------
+let btnRects=[];
+function draw(){
+  const t=performance.now();
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  const g=cx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#4b2bd6'); g.addColorStop(1,'#c2359c'); cx.fillStyle=g; cx.fillRect(0,0,W,H);
+  cx.globalAlpha=.07; cx.fillStyle='#fff'; for(let i=0;i<10;i++){ const r=30+i*12; cx.beginPath(); cx.arc((i*97)%W, (i*173+t*0.02)%(H+200)-100, r,0,7); cx.fill(); } cx.globalAlpha=1;
+  drawPlayers(t);
+  const top=104;
+  if(phase==='wait'){ centerMsg(ON?(HOST?'Oyuncular bekleniyor…':'Kurucu bekleniyor…'):'Hazırlanıyor…', '🧠', t); return; }
+  if(phase==='count'){ const k=3-Math.floor((t-phaseAt)/(COUNT/3)); const p=((t-phaseAt)%(COUNT/3))/(COUNT/3);
+    cx.save(); cx.translate(W/2,H*0.45); const s=back(p*2)*(1.2-p*0.3); cx.scale(s,s); cx.fillStyle='#fff'; cx.font=FONT(900,120); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(Math.max(1,k),0,0); cx.restore();
+    cx.fillStyle='rgba(255,255,255,.85)'; cx.font=FONT(800,20); cx.textAlign='center'; cx.fillText(`${NQ} soru · hızlı cevap daha çok puan!`,W/2,H*0.45+100); return; }
+  if(phase==='end'){ drawEnd(t); return; }
+  const q=qs[qi];
+  // ilerleme + kategori
+  cx.font=FONT(800,15); cx.textAlign='left'; cx.textBaseline='middle'; cx.fillStyle='rgba(255,255,255,.9)'; cx.fillText(`Soru ${qi+1}/${NQ}`,18,top+12);
+  cx.textAlign='right'; cx.font=FONT(700,20); cx.fillText(q.cat,W-18,top+12);
+  // süre çubuğu
+  const left= phase==='q' ? Math.max(0,1-(t-qStart)/QTIME) : 0;
+  rr(18,top+28,W-36,12,6); cx.fillStyle='rgba(255,255,255,.22)'; cx.fill();
+  rr(18,top+28,(W-36)*left,12,6); cx.fillStyle= left<.25?'#ff4d6d':'#ffd60a'; cx.fill();
+  // soru kartı
+  const cy=top+54, cw=W-36; cx.font=FONT(800,Math.min(24,W*0.058)); const lines=wrap(q.text,cw-40); const lh=Math.min(30,W*0.073); const ch=Math.max(120,lines.length*lh+48);
+  const pin=ease((t-qStart)/300);
+  cx.save(); cx.globalAlpha=pin; cx.shadowColor='rgba(0,0,0,.25)'; cx.shadowBlur=18; cx.shadowOffsetY=6; rr(18,cy,cw,ch,22); cx.fillStyle='#fff'; cx.fill(); cx.restore();
+  cx.globalAlpha=pin; cx.fillStyle='#2b1a5c'; cx.textAlign='center'; cx.textBaseline='middle';
+  lines.forEach((l,i)=>cx.fillText(l,W/2,cy+ch/2+(i-(lines.length-1)/2)*lh)); cx.globalAlpha=1;
+  // cevaplar
+  const by=cy+ch+18, avail=H-by-16, bh=Math.min(74,(avail-3*12)/4); btnRects=[];
+  for(let i=0;i<4;i++){
+    const y=by+i*(bh+12), [c1,c2,sym]=BTN[i]; const pa=ease((t-qStart-80*i)/320); const x=18+(1-pa)*W*0.4;
+    let alpha=1, glow=false; const isC=i===q.correct;
+    if(phase==='rev'){ if(!isC) alpha=0.35; else glow=true; }
+    else if(myPick>=0 && myPick!==i) alpha=0.45;
+    cx.save(); cx.globalAlpha=alpha*pa;
+    rr(x,y+5,cw,bh,18); cx.fillStyle=c2; cx.fill();
+    const press=(myPick===i&&phase==='q')?3:0;
+    rr(x,y+press,cw,bh,18); cx.fillStyle=c1; cx.fill();
+    if(glow){ cx.lineWidth=5; cx.strokeStyle='#fff'; rr(x,y,cw,bh,18); cx.stroke(); }
+    if(myPick===i){ cx.lineWidth=4; cx.strokeStyle='rgba(255,255,255,.9)'; rr(x+3,y+3+press,cw-6,bh-6,15); cx.stroke(); }
+    cx.fillStyle='rgba(255,255,255,.9)'; cx.font=FONT(900,bh*0.36); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(sym,x+bh*0.45,y+bh/2+press);
+    cx.fillStyle='#fff'; cx.textAlign='left';
+    { const maxw=cw-bh*0.9-(phase==='rev'?70:20); let fs=Math.min(20,bh*0.3); cx.font=FONT(800,fs);
+      while(cx.measureText(q.opts[i]).width>maxw && fs>14){ fs-=1; cx.font=FONT(800,fs); }
+      if(cx.measureText(q.opts[i]).width<=maxw) cx.fillText(q.opts[i],x+bh*0.9,y+bh/2+press);
+      else { fs=Math.min(15,bh*0.24); cx.font=FONT(800,fs); const ls=wrap(q.opts[i],maxw).slice(0,2); ls.forEach((l,k)=>cx.fillText(l,x+bh*0.9,y+bh/2+press+(k-(ls.length-1)/2)*fs*1.15)); } }
+    if(phase==='rev'){ // kim ne seçti
+      let k=0; for(let p=0;p<N;p++){ const a=answers[p]; if(a&&a.c===i){ const ax=x+cw-22-k*26, ay=y+bh/2; cx.fillStyle='#fff'; cx.beginPath(); cx.arc(ax,ay,12,0,7); cx.fill(); cx.fillStyle=COLORS[p]; cx.beginPath(); cx.arc(ax,ay,9.5,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=FONT(900,11); cx.textAlign='center'; cx.fillText(ini(p),ax,ay+1); k++; } }
+      if(isC){ cx.fillStyle='#fff'; cx.font=FONT(900,bh*0.42); cx.textAlign='right'; cx.fillText('✓',x+cw-22-k*26-6,y+bh/2); }
+    }
+    cx.restore();
+    btnRects.push([x,y,cw,bh]);
+  }
+  if(phase==='rev'){ const mine=answers[ME], ok=mine&&mine.c===q.correct; const p=back((t-phaseAt)/400);
+    cx.save(); cx.translate(W/2,cy+ch); cx.scale(p,p); const txt= ok?`Doğru! +${gains[ME]}`: mine?'Yanlış!':'Süre bitti!';
+    cx.font=FONT(900,22); const tw=cx.measureText(txt).width+40; rr(-tw/2,-22,tw,44,22); cx.fillStyle=ok?'#2dc653':'#ef233c'; cx.fill(); cx.fillStyle='#fff'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(txt,0,1); cx.restore(); }
+  else if(myPick>=0){ cx.fillStyle='rgba(255,255,255,.85)'; cx.font=FONT(700,14); cx.textAlign='center'; cx.fillText(ON?'Cevabın gönderildi, diğerleri bekleniyor…':'Cevabın kilitlendi!',W/2,H-10); }
+}
+function ini(p){ return (names[p]||'?').trim()[0].toLocaleUpperCase('tr'); }
+function drawPlayers(t){
+  const n=N, gap=6, w=Math.min(150,(W-24-gap*(n-1))/n), x0=(W-(w*n+gap*(n-1)))/2, y=12, h=78;
+  const order=[...Array(n).keys()];
+  for(const i of order){
+    const x=x0+i*(w+gap); rr(x,y,w,h,16); cx.fillStyle= i===ME?'#fff':'rgba(255,255,255,.82)'; cx.fill();
+    if(i===ME){ cx.lineWidth=3; cx.strokeStyle=COLORS[i]; rr(x,y,w,h,16); cx.stroke(); }
+    const ar=17, ax=x+w/2, ay=y+24; cx.fillStyle=COLORS[i]; cx.beginPath(); cx.arc(ax,ay,ar,0,7); cx.fill();
+    cx.fillStyle='#fff'; cx.font=FONT(900,17); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(ini(i),ax,ay+1);
+    if(phase==='q' && answers[i]!==undefined){ cx.fillStyle='#2dc653'; cx.beginPath(); cx.arc(ax+ar*.8,ay-ar*.7,8,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=FONT(900,10); cx.fillText('✓',ax+ar*.8,ay-ar*.7+1); }
+    cx.fillStyle='#3d2a7a'; cx.font=FONT(800,11.5); let nm=names[i]+(i===ME&&ON?' (sen)':''); while(cx.measureText(nm).width>w-10&&nm.length>3) nm=nm.slice(0,-2)+'…'; cx.fillText(nm,ax,y+50);
+    cx.fillStyle=COLORS[i]; cx.font=FONT(900,15); cx.fillText(scores[i],ax,y+66);
+    if(phase==='rev'&&gains[i]>0){ const p=(t-phaseAt)/1200; if(p<1){ cx.globalAlpha=1-p; cx.fillStyle='#2dc653'; cx.font=FONT(900,16); cx.fillText('+'+gains[i],ax,y+h+10-p*20); cx.globalAlpha=1; } }
+  }
+}
+function centerMsg(txt,emo,t){ cx.textAlign='center'; cx.textBaseline='middle'; cx.font=FONT(900,64); cx.fillText(emo,W/2,H*0.42+Math.sin(t/300)*6); cx.fillStyle='#fff'; cx.font=FONT(800,20); cx.fillText(txt,W/2,H*0.42+70); }
+function drawEnd(t){
+  const ord=[...Array(N).keys()].sort((a,b)=>scores[b]-scores[a]);
+  cx.fillStyle='#fff'; cx.font=FONT(900,30); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('🏆 Sonuçlar',W/2,140);
+  const medals=['🥇','🥈','🥉','4.'];
+  ord.forEach((p,k)=>{ const pa=back((t-endAt-k*180)/450), y=190+k*76, x=24, w=W-48;
+    cx.save(); cx.globalAlpha=Math.min(1,pa); cx.translate(W/2,y+30); cx.scale(pa,pa); cx.translate(-W/2,-(y+30));
+    rr(x,y,w,62,20); cx.fillStyle=k===0?'#fff4c2':'#fff'; cx.fill(); if(p===ME){cx.lineWidth=3;cx.strokeStyle=COLORS[p];rr(x,y,w,62,20);cx.stroke();}
+    cx.font=FONT(900,26); cx.textAlign='left'; cx.fillStyle='#3d2a7a'; cx.fillText(medals[k],x+14,y+32);
+    cx.fillStyle=COLORS[p]; cx.beginPath(); cx.arc(x+76,y+31,18,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=FONT(900,17); cx.textAlign='center'; cx.fillText(ini(p),x+76,y+32);
+    cx.textAlign='left'; cx.fillStyle='#3d2a7a'; cx.font=FONT(800,18); cx.fillText(names[p]+(p===ME&&ON?' (sen)':''),x+104,y+32);
+    cx.textAlign='right'; cx.fillStyle=COLORS[p]; cx.font=FONT(900,22); cx.fillText(scores[p],x+w-16,y+32);
+    cx.restore(); });
+}
+cv.addEventListener('pointerdown',e=>{ if(paused||phase!=='q') return; for(let i=0;i<4;i++){ const [x,y,w,h]=btnRects[i]||[]; if(e.clientX>=x&&e.clientX<=x+w&&e.clientY>=y&&e.clientY<=y+h){ pick(i); break; } } });
+function tick(){ const t=performance.now(); if(!paused){ if(HOST) hostTick(t); else guestTick(t); } draw(); requestAnimationFrame(tick); }
+OP.onPause(()=>{ paused=true; }); OP.onResume(()=>{ paused=false; });
+OP.onRestart(()=>{ reset(); });
+addEventListener('resize',resize); resize(); reset(); tick();
+})();
+</script></body></html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kutu Kapmaca</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1a5c;touch-action:none;-webkit-user-select:none;user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+canvas{display:block;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas>
+<script>
+(async function(){
+'use strict';
+// ---------- ortak ----------
+const OPx = window.OyunPark || {ready:async()=>OPx,level:1,online:null,setHud(){},sfx(){},gameOver(o){console.log('over',o)},onPause(){},onResume(){},onRestart(){},onContinue(){}};
+const OP = await OPx.ready();
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(window.devicePixelRatio||1, 3); W = innerWidth; H = innerHeight; cv.width = W*DPR|0; cv.height = H*DPR|0; layout(); }
+const COLORS = ['#ff4d6d','#3a86ff','#2dc653','#ffb703'];
+const LIGHT = ['#ffd6de','#d6e6ff','#d4f7dd','#fff0c2'];
+const FONT = (w,s)=>`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+const ease = t => 1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+const back = t => { t=Math.min(1,Math.max(0,t)); const c1=1.7,c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); };
+function rr(x,y,w,h,r){ w=Math.max(0,w); h=Math.max(0,h); r=Math.max(0,Math.min(r,w/2,h/2)); cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+let now = performance.now();
+
+// ---------- oyun durumu ----------
+const ON = OP.online;
+const N = ON ? Math.max(2, Math.min(4, ON.n)) : 2;
+const ME = ON ? ON.me : 0;
+const names = ON ? ON.names.slice(0,N).map((s,i)=>s||('Oyuncu '+(i+1))) : ['Sen','Bot Puf'];
+const C = N <= 2 ? 5 : 6, R = N <= 2 ? 6 : 7;          // kutu sayısı
+const HE = (R+1)*C, VE = R*(C+1), E = HE+VE;
+let round = 0;
+let edges, owner, boxes, scores, turn, moves, anims, parts, floats, over, turnStart, paused=false, lastMoveAt = 0, needAsked = -1;
+const level = OP.level || 1;
+const mistake = Math.max(0, 0.38 - 0.07*(level-1));
+
+function edgeBoxes(e){ // bu kenara değen kutular
+  if (e < HE){ const r = Math.floor(e/C), c = e%C; const b=[]; if (r>0) b.push((r-1)*C+c); if (r<R) b.push(r*C+c); return b; }
+  const k = e-HE, r = Math.floor(k/(C+1)), c = k%(C+1); const b=[]; if (c>0) b.push(r*C+c-1); if (c<C) b.push(r*C+c); return b;
+}
+function boxEdges(b){ const r=Math.floor(b/C), c=b%C; return [r*C+c, (r+1)*C+c, HE+r*(C+1)+c, HE+r*(C+1)+c+1]; }
+const sides = (b, ed=edges) => boxEdges(b).reduce((a,e)=>a+(ed[e]?1:0),0);
+
+function reset(){
+  edges = new Uint8Array(E); owner = new Int8Array(E).fill(-1); boxes = new Int8Array(R*C).fill(-1);
+  scores = new Array(N).fill(0); turn = round % N; moves = []; anims = []; parts = []; floats = []; over = false;
+  turnStart = performance.now(); lastMoveAt = 0; needAsked = -1; hover = -1;
+  hud();
+}
+function hud(){ OP.setHud({ score: scores[ME]*10, extra: over ? 'Bitti' : (turn===ME ? 'Sıra sende' : 'Sıra: '+names[turn]) }); }
+
+function play(e, who){
+  if (over || edges[e] || who !== turn) return false;
+  edges[e] = 1; owner[e] = who; moves.push(e);
+  anims.push({ e, t: performance.now(), who });
+  let got = 0;
+  for (const b of edgeBoxes(e)) if (sides(b) === 4 && boxes[b] < 0){ boxes[b] = who; got++; scores[who]++; boxPop(b, who); }
+  if (got){ OP.sfx('coin'); } else { OP.sfx('tap'); turn = (turn+1) % N; }
+  turnStart = performance.now(); lastMoveAt = performance.now();
+  if (scores.reduce((a,b)=>a+b,0) === R*C) finish();
+  hud();
+  return true;
+}
+function finish(){
+  over = true;
+  const best = Math.max(...scores), winners = scores.map((s,i)=>s===best?i:-1).filter(i=>i>=0);
+  const win = winners.length===1 ? winners[0] : -1;
+  OP.sfx(win === ME ? 'win' : win === -1 ? 'pop' : 'lose');
+  endInfo = { win, t: performance.now() };
+  for (let i=0;i<60;i++) confetti();
+  setTimeout(()=>{
+    if (ON) OP.gameOver({ winner: win, title: win===-1 ? 'Berabere!' : names[win]+' kazandı!' });
+    else OP.gameOver({ score: scores[0]*10, win: scores[0] > scores[1] });
+  }, 1600);
+}
+let endInfo = null;
+
+// ---------- bot ----------
+function greedyGain(ed, e){ // e çizilince kaç kutu kapanır
+  let g=0; for (const b of edgeBoxes(e)) if (sides(b,ed)===3) g++; return g;
+}
+function chainIfGiven(e){ // e çizilirse rakibin peş peşe alabileceği kutu sayısı
+  const ed = edges.slice(); ed[e]=1; let taken = 0, guard=0;
+  while (guard++ < 200){
+    let found = -1;
+    for (let b=0;b<R*C;b++) if (sides(b,ed)===3){ for (const x of boxEdges(b)) if(!ed[x]){ found=x; break; } if(found>=0) break; }
+    if (found<0) break; ed[found]=1; taken += 1;
+  }
+  return taken;
+}
+function botMove(smart = true){
+  const free = []; for (let e=0;e<E;e++) if(!edges[e]) free.push(e);
+  if (!free.length) return -1;
+  const rnd = a => a[(Math.random()*a.length)|0];
+  if (!smart || Math.random() < mistake*0.5) { const safe0 = free.filter(e=>edgeBoxes(e).every(b=>sides(b)<2)); return rnd(safe0.length ? safe0 : free); }
+  const take = free.filter(e=>greedyGain(edges,e)>0);
+  if (take.length && Math.random() > mistake*0.6) return rnd(take);
+  const safe = free.filter(e=>edgeBoxes(e).every(b=>sides(b)<2));
+  if (safe.length) return rnd(safe);
+  if (take.length) return rnd(take);
+  let best=1e9, pick=[];
+  for (const e of free){ const c = chainIfGiven(e); if (c<best){best=c;pick=[e];} else if(c===best) pick.push(e); }
+  return rnd(pick);
+}
+
+// ---------- online ----------
+if (ON){
+  ON.on(m => {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'mv'){
+      if (m.k === moves.length) play(m.e, m.p);
+      else if (m.k > moves.length && needAsked !== moves.length){ needAsked = moves.length; ON.send({ t:'need', k: moves.length }); }
+    } else if (m.t === 'need'){
+      if (moves.length > m.k) ON.send({ t:'hist', moves: moves.slice(), round });
+    } else if (m.t === 'hist'){
+      if (m.moves.length > moves.length){ const ms = m.moves; reset(); for (const e of ms){ play(e, turn); } anims.length = 0; }
+    }
+  });
+}
+function myMove(e){
+  if (play(e, ME) && ON) ON.send({ t:'mv', e, k: moves.length-1, p: ME });
+}
+
+// ---------- çizim ----------
+let ox, oy, cell, dotR, barH;
+function layout(){
+  barH = Math.max(86, Math.min(110, H*0.13));
+  const availW = W - 64, availH = H - barH - 60;
+  cell = Math.min(availW / C, availH / R);
+  ox = (W - cell*C)/2; oy = barH + 22 + (availH - cell*R)/2;
+  dotR = Math.max(5, cell*0.085);
+}
+function edgePos(e){
+  if (e < HE){ const r=Math.floor(e/C), c=e%C; return [ox+c*cell, oy+r*cell, ox+(c+1)*cell, oy+r*cell]; }
+  const k=e-HE, r=Math.floor(k/(C+1)), c=k%(C+1); return [ox+c*cell, oy+r*cell, ox+c*cell, oy+(r+1)*cell];
+}
+function nearestEdge(x,y){
+  let best=-1, bd=cell*0.42;
+  for (let e=0;e<E;e++){ if (edges[e]) continue; const [x1,y1,x2,y2]=edgePos(e); const mx=(x1+x2)/2, my=(y1+y2)/2;
+    const d = x1===x2 ? Math.hypot((x-mx)*1.6, Math.max(0,Math.abs(y-my)-cell*0.32)) : Math.hypot(Math.max(0,Math.abs(x-mx)-cell*0.32), (y-my)*1.6);
+    if (d<bd){bd=d;best=e;} }
+  return best;
+}
+function boxPop(b, who){
+  const r=Math.floor(b/C), c=b%C, x=ox+(c+.5)*cell, y=oy+(r+.5)*cell;
+  for (let i=0;i<14;i++){ const a=Math.random()*Math.PI*2, s=2+Math.random()*4; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:1,col:COLORS[who],r:3+Math.random()*4}); }
+  floats.push({x,y,t:performance.now(),txt:'+1',col:COLORS[who]});
+}
+function confetti(){ parts.push({x:Math.random()*W,y:-20-Math.random()*H*0.3,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,life:2.2,col:COLORS[(Math.random()*4)|0],r:4+Math.random()*4,sq:true,rot:Math.random()*6}); }
+const boxT = new Map();
+
+function draw(){
+  now = performance.now();
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  // arka plan
+  const g = cx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#5b3df5'); g.addColorStop(1,'#ff6fae');
+  cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  cx.globalAlpha = .08; cx.fillStyle = '#fff';
+  for (let i=0;i<14;i++){ const px=(i*137%W), py=((i*251+now*0.012*(1+i%3))%(H+80))-40; cx.beginPath(); cx.arc(px, H-py, 10+i%4*6, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  drawBar();
+  { const gy = (barH + oy - cell*0.35)/2; if (oy - cell*0.35 - barH > 44){ cx.fillStyle='rgba(255,255,255,.92)'; cx.font=FONT(900, 22); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('Kutu Kapmaca', W/2, gy-10); cx.font=FONT(700,13); cx.fillStyle='rgba(255,255,255,.75)'; cx.fillText('Kutuyu kapatan puanı alır ve bir daha oynar!', W/2, gy+14); } }
+  // tahta kartı
+  const pad = cell*0.35;
+  cx.save(); cx.shadowColor='rgba(40,10,90,.35)'; cx.shadowBlur=24; cx.shadowOffsetY=8;
+  rr(ox-pad, oy-pad, cell*C+pad*2, cell*R+pad*2, 26); cx.fillStyle='#fffaf3'; cx.fill(); cx.restore();
+  // kutular
+  for (let b=0;b<R*C;b++){
+    if (boxes[b] < 0) continue;
+    if (!boxT.has(b)) boxT.set(b, now);
+    const t = back((now-boxT.get(b))/380), r=Math.floor(b/C), c=b%C;
+    const s = cell*0.86*t, x=ox+(c+.5)*cell, y=oy+(r+.5)*cell;
+    rr(x-s/2, y-s/2, s, s, s*0.22); cx.fillStyle = LIGHT[boxes[b]]; cx.fill();
+    cx.fillStyle = COLORS[boxes[b]]; cx.font = FONT(900, Math.max(10, cell*0.42*t)); cx.textAlign='center'; cx.textBaseline='middle';
+    cx.fillText(initial(boxes[b]), x, y+cell*0.02);
+  }
+  // boş kenar ipucu
+  cx.lineCap='round';
+  for (let e=0;e<E;e++){ if (edges[e]) continue; const [x1,y1,x2,y2]=edgePos(e);
+    cx.strokeStyle = e===hover ? (turn===ME?COLORS[ME]:'#bbb') : 'rgba(90,60,160,.12)'; cx.lineWidth = e===hover ? cell*0.12 : cell*0.06;
+    cx.setLineDash(e===hover?[]:[cell*0.08, cell*0.12]); cx.beginPath(); cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.stroke(); }
+  cx.setLineDash([]);
+  // çizilmiş kenarlar (animasyonlu)
+  const animOf = new Map(anims.map(a=>[a.e,a]));
+  for (let e=0;e<E;e++){ if (!edges[e]) continue; const [x1,y1,x2,y2]=edgePos(e); const a=animOf.get(e); const p = a ? ease((now-a.t)/220) : 1;
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    cx.strokeStyle = COLORS[owner[e]]; cx.lineWidth = cell*0.11;
+    cx.beginPath(); cx.moveTo(mx+(x1-mx)*p, my+(y1-my)*p); cx.lineTo(mx+(x2-mx)*p, my+(y2-my)*p); cx.stroke();
+    if (moves[moves.length-1]===e){ cx.strokeStyle='rgba(255,255,255,.55)'; cx.lineWidth=cell*0.035; cx.beginPath(); cx.moveTo(mx+(x1-mx)*p*.8, my+(y1-my)*p*.8); cx.lineTo(mx+(x2-mx)*p*.8, my+(y2-my)*p*.8); cx.stroke(); }
+  }
+  anims = anims.filter(a=>now-a.t<400);
+  // noktalar
+  for (let r=0;r<=R;r++) for (let c=0;c<=C;c++){ const x=ox+c*cell, y=oy+r*cell; cx.fillStyle='#3d2a7a'; cx.beginPath(); cx.arc(x,y,dotR,0,7); cx.fill(); cx.fillStyle='rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(x-dotR*.3,y-dotR*.3,dotR*.35,0,7); cx.fill(); }
+  // parçacıklar
+  for (const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.sq?0.02:0.18; p.life-=p.sq?0.008:0.025; cx.globalAlpha=Math.max(0,Math.min(1,p.life)); cx.fillStyle=p.col;
+    if (p.sq){ cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot+=0.1); cx.fillRect(-p.r,-p.r/2,p.r*2,p.r); cx.restore(); } else { cx.beginPath(); cx.arc(p.x,p.y,p.r*Math.max(0,p.life),0,7); cx.fill(); } }
+  cx.globalAlpha=1; parts = parts.filter(p=>p.life>0 && p.y<H+40);
+  for (const f of floats){ const t=(now-f.t)/900; cx.globalAlpha=Math.max(0,1-t); cx.fillStyle=f.col; cx.font=FONT(900,cell*0.38); cx.textAlign='center'; cx.fillText(f.txt, f.x, f.y-t*cell*0.8); }
+  cx.globalAlpha=1; floats = floats.filter(f=>now-f.t<900);
+  // sıra bandı
+  if (!over){
+    const mine = turn===ME, txt = mine ? 'Sıra sende! Bir çizgi çek' : (ON ? names[turn]+' düşünüyor…' : 'Bot Puf düşünüyor…');
+    cx.font = FONT(800, 17); const tw = cx.measureText(txt).width + 34, by = oy + cell*R + cell*0.35 + 16;
+    rr(W/2-tw/2, Math.min(H-44, by), tw, 34, 17); cx.fillStyle = mine ? COLORS[ME] : 'rgba(40,20,90,.55)'; cx.fill();
+    cx.fillStyle='#fff'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(txt, W/2, Math.min(H-44, by)+17);
+  }
+  if (endInfo){
+    const t = back((now-endInfo.t)/500);
+    cx.save(); cx.translate(W/2, H*0.45); cx.scale(t,t);
+    const txt = endInfo.win===-1 ? 'Berabere! 🤝' : endInfo.win===ME ? 'Kazandın! 🏆' : names[endInfo.win]+' kazandı!';
+    cx.font = FONT(900, 34); const tw = cx.measureText(txt).width + 50;
+    rr(-tw/2,-36,tw,72,36); cx.fillStyle='#fff'; cx.shadowColor='rgba(0,0,0,.25)'; cx.shadowBlur=20; cx.fill(); cx.shadowBlur=0;
+    cx.fillStyle = endInfo.win<0 ? '#6c4ad6' : COLORS[endInfo.win]; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(txt,0,2);
+    cx.restore();
+  }
+}
+function initial(i){ const n = names[i]||'?'; return (i===ME && !ON) ? 'S' : n.trim()[0].toLocaleUpperCase('tr'); }
+function drawBar(){
+  const n = N, gap = 8, w = Math.min(170, (W-24-gap*(n-1))/n), x0 = (W - (w*n+gap*(n-1)))/2, y = 12, h = barH-24;
+  for (let i=0;i<n;i++){
+    const x = x0 + i*(w+gap), act = i===turn && !over;
+    cx.save(); if (act){ cx.shadowColor = COLORS[i]; cx.shadowBlur = 18; }
+    rr(x,y,w,h,18); cx.fillStyle = act ? '#fff' : 'rgba(255,255,255,.78)'; cx.fill(); cx.restore();
+    if (act){ rr(x,y,w,h,18); cx.strokeStyle=COLORS[i]; cx.lineWidth=4; cx.stroke(); }
+    const ar = Math.min(20, h*0.3), ax = x+ar+10, ay = y+h/2;
+    cx.fillStyle = COLORS[i]; cx.beginPath(); cx.arc(ax, ay, ar, 0, 7); cx.fill();
+    cx.fillStyle='#fff'; cx.font=FONT(900, ar*1.05); cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(initial(i), ax, ay+1);
+    cx.textAlign='left'; cx.fillStyle='#3d2a7a'; cx.font=FONT(800, 13);
+    let nm = (i===ME && ON) ? names[i]+' (sen)' : names[i]; while (cx.measureText(nm).width > w-ar*2-22 && nm.length>3) nm = nm.slice(0,-2)+'…';
+    cx.fillText(nm, ax+ar+8, ay-11);
+    cx.font=FONT(900, 24); cx.fillStyle=COLORS[i]; cx.fillText(scores[i], ax+ar+8, ay+12);
+    if (act && ON){ // süre halkası
+      const left = Math.max(0, 1 - (now - turnStart)/TURN_MS); cx.strokeStyle = left < .3 ? '#ef233c' : COLORS[i]; cx.lineWidth = 3;
+      cx.beginPath(); cx.arc(ax, ay, ar+4, -Math.PI/2, -Math.PI/2 + left*Math.PI*2); cx.stroke();
+    }
+  }
+}
+
+// ---------- giriş ----------
+let hover = -1, down = false;
+cv.addEventListener('pointerdown', e => { if (over || paused || turn!==ME) return; down = true; hover = nearestEdge(e.clientX, e.clientY); });
+cv.addEventListener('pointermove', e => { if (!down) return; hover = nearestEdge(e.clientX, e.clientY); });
+cv.addEventListener('pointerup', e => { if (!down) return; down = false; const h = nearestEdge(e.clientX, e.clientY); if (h >= 0 && turn===ME) myMove(h); hover = -1; });
+cv.addEventListener('pointercancel', () => { down=false; hover=-1; });
+
+// ---------- döngü ----------
+const TURN_MS = 25000;
+let botAt = 0;
+function tick(){
+  if (!paused && !over){
+    const t = performance.now();
+    if (!ON && turn !== ME){ if (!botAt) botAt = t + 550 + Math.random()*500; if (t >= botAt){ botAt = 0; const e = botMove(); if (e>=0) play(e, turn); } }
+    if (ON && turn === ME && t - turnStart > TURN_MS){ const e = botMove(false); if (e>=0) myMove(e); }
+  }
+  draw(); requestAnimationFrame(tick);
+}
+OP.onPause(()=>paused=true); OP.onResume(()=>{ paused=false; turnStart = performance.now(); });
+OP.onRestart(()=>{ round++; boxT.clear(); endInfo=null; reset(); });
+OP.onContinue(()=>{});
+addEventListener('resize', resize);
+resize(); reset(); tick();
+})();
+</script></body></html>
