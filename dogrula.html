@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyunpuf · Ödül doğrulama</title><meta name="robots" content="noindex"><link rel="icon" href="oyunpuf-icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#6c3bf5,#9b44e0 45%,#f25aa8);color:#2b2147;display:flex;justify-content:center;padding:20px}
+.c{width:100%;max-width:440px}h1{color:#fff;text-align:center;margin:8px 0 2px;font-size:28px}.sub{color:#fff;opacity:.9;text-align:center;margin:0 0 18px;font-size:14px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px #0003;margin-bottom:14px}
+label{display:block;font-weight:800;font-size:13px;margin:0 0 6px;color:#5b4f7a}select,input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid #ddd6f3;margin-bottom:14px;background:#fbfaff}
+input#code{text-transform:uppercase;letter-spacing:3px;font-weight:900;text-align:center;font-size:24px}
+button{width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;color:#fff;background:#6c3bf5;box-shadow:0 5px 0 #0003;cursor:pointer}button:disabled{opacity:.5}
+button.ok{background:#2b9348}.res{display:none}.res.on{display:block}
+.st{font-size:20px;font-weight:900;margin:0 0 10px}.st.ok{color:#2b9348}.st.bad{color:#d62828}.st.warn{color:#e85d04}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ecfa;font-size:15px}.row b{text-align:right}
+.prize{background:#fff6d6;border-radius:14px;padding:12px;margin:12px 0;font-size:17px;font-weight:800;text-align:center}
+.note{color:#fff;font-size:12px;opacity:.85;text-align:center;line-height:1.5}
+</style></head><body><div class="c">
+<h1>🏆 Ödül doğrulama</h1><p class="sub">Oyunpuf yarışma ödülünü teslim etmeden önce kodu kontrol et</p>
+<div class="card">
+  <label for="ct">Yarışma</label><select id="ct"><option>Yükleniyor…</option></select>
+  <label for="code">Kazananın doğrulama kodu</label><input id="code" placeholder="K7QM-2XHD" maxlength="10" autocomplete="off" autocapitalize="characters">
+  <button id="check">Kontrol et</button>
+</div>
+<div class="card res" id="res"></div>
+<p class="note">Kod, kazananın Oyunpuf uygulamasında 🔔 bildirim kutusundaki mesajda yazar. Her ödül yalnızca bir kez teslim edilebilir.<br>Apple ve Google bu yarışmanın sponsoru değildir.</p>
+</div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getFirestore, collection, query, where, orderBy, limit, getDocs, getDoc, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const app = initializeApp({ apiKey: 'AIzaSyDVNvfIxrYha5w2FOvpW426hsMIYaOhN1k', authDomain: 'oyunpark-856da.firebaseapp.com', projectId: 'oyunpark-856da', appId: '1:463595812610:web:4634577d494c926f42f41b' });
+const db = getFirestore(app), auth = getAuth(app);
+const $ = (s) => document.querySelector(s), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (ms) => new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const weeks = (d) => (d % 7 === 0 && d <= 28 ? (d === 7 ? '1 hafta' : d / 7 + ' hafta') : d + ' gün');
+const prizeText = (p) => p.label || [p.real, p.vip && weeks(p.vip) + ' VIP', p.coins && p.coins + ' coin', p.acc && 'aksesuar'].filter(Boolean).join(' + ');
+let contests = [];
+async function load() {
+  const cfg = await fetch('remote/config.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+  for (const [sid, s] of Object.entries(cfg.sponsors || {})) { const c = s.contest; if (!c || !c.id) continue;
+    const prizes = Array.isArray(c.prizes) ? c.prizes : (c.vipTiers || [21, 14, 10, 7, 7]).map((d) => ({ vip: d }));
+    contests.push({ id: c.id, title: c.title || 'Yarışma', shop: s.shop || s.name || sid, from: Date.parse(c.from), to: Date.parse(c.to), prizes }); }
+  contests.sort((a, b) => b.to - a.to);
+  $('#ct').innerHTML = contests.length ? contests.map((c, i) => `<option value="${i}">${esc(c.title)} · ${esc(c.shop)} (${new Date(c.to).toLocaleDateString('tr-TR')})</option>`).join('') : '<option>Yarışma bulunamadı</option>';
+}
+const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join(''); }
+function show(html) { $('#res').innerHTML = html; $('#res').classList.add('on'); $('#res').scrollIntoView({ behavior: 'smooth' }); }
+$('#check').onclick = async () => {
+  const c = contests[+$('#ct').value]; const code = norm($('#code').value);
+  if (!c) return show('<p class="st bad">Yarışma seçilemedi.</p>');
+  if (code.length !== 8) return show('<p class="st bad">Kod 8 karakter olmalı (ör. K7QM-2XHD).</p>');
+  $('#check').disabled = true; $('#check').textContent = 'Kontrol ediliyor…';
+  try {
+    if (!auth.currentUser) await signInAnonymously(auth);
+    const h = await sha(code);
+    const found = await getDocs(query(collection(db, 'contests', c.id, 'scores'), where('claim', '==', h), limit(1)));
+    if (found.empty) return show('<p class="st bad">❌ Kod geçersiz</p><p>Bu yarışmada böyle bir kod yok. Kodu ve seçili yarışmayı kontrol et.</p>');
+    const d = found.docs[0], uid = d.id, me = d.data();
+    const n = c.prizes.length, top = await getDocs(query(collection(db, 'contests', c.id, 'scores'), orderBy('score', 'desc'), limit(n + 10)));
+    const list = top.docs.map((x) => ({ uid: x.id, score: x.data().score, t: x.data().at?.toMillis?.() ?? 0 })).sort((a, b) => b.score - a.score || a.t - b.t);
+    const rank = list.findIndex((x) => x.uid === uid) + 1;
+    const rows = `<div class="row"><span>Kullanıcı adı</span><b>${esc(me.name)}</b></div><div class="row"><span>Puan</span><b>${me.score}</b></div><div class="row"><span>Sıra</span><b>${rank ? rank + '.' : n + '+ (ödül dışı)'}</b></div>`;
+    if (Date.now() < c.to) return show(`<p class="st warn">⏳ Yarışma henüz bitmedi</p>${rows}<p>Bitiş: ${fmt(c.to)}. Ödüller yarışma bitince teslim edilir.</p>`);
+    if (!rank || rank > n) return show(`<p class="st bad">❌ Ödül kazanmadı</p>${rows}<p>Bu kod geçerli ama sahibi ilk ${n} içinde değil.</p>`);
+    const prize = prizeText(c.prizes[rank - 1] || {}), real = !!(c.prizes[rank - 1] || {}).real;
+    const cl = await getDoc(doc(db, 'contests', c.id, 'claims', uid));
+    if (cl.exists()) return show(`<p class="st warn">⚠️ Bu ödül zaten teslim edildi</p>${rows}<div class="prize">${esc(prize)}</div><p>Teslim zamanı: <b>${fmt(cl.data().at?.toMillis?.() ?? 0)}</b>. İkinci kez verilmez.</p>`);
+    show(`<p class="st ok">✅ Kod geçerli · ${rank}. oldu</p>${rows}<div class="prize">🎁 ${esc(prize)}</div>${real ? '' : '<p>Bu ödül yalnızca oyun içi; kazananın hesabına otomatik tanımlandı.</p>'}<button class="ok" id="give">Ödülü teslim et</button>`);
+    const give = $('#give'); if (!real) give.style.display = 'none';
+    give.onclick = async () => {
+      if (!confirm(`${me.name} adlı kazanana "${prize}" teslim edildi olarak işaretlensin mi? Bu geri alınamaz.`)) return;
+      give.disabled = true; give.textContent = 'Kaydediliyor…';
+      try { await setDoc(doc(db, 'contests', c.id, 'claims', uid), { code, name: me.name, rank, prize: prize.slice(0, 120), at: serverTimestamp() });
+        show(`<p class="st ok">🎉 Teslim edildi</p>${rows}<div class="prize">${esc(prize)}</div><p>Bu kod artık kullanıldı.</p>`); }
+      catch (e) { give.disabled = false; give.textContent = 'Ödülü teslim et'; alert('Kaydedilemedi: ' + (e.code || e.message)); }
+    };
+  } catch (e) { show(`<p class="st bad">Bağlantı hatası</p><p>${esc(e.code || e.message)}</p>`); }
+  finally { $('#check').disabled = false; $('#check').textContent = 'Kontrol et'; }
+};
+load();
+</script>
+</body></html>
