@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 6,
+  "version": 7,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -132,17 +132,67 @@
       }
     }
   ],
-  "publishedAt": "2026-12-06T18:36:09.000Z",
+  "publishedAt": "2026-12-09T02:46:46.000Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
     "button": "👑 Reklamsız oyna"
   },
   "rewards": {
-    "freeCoins": 25,
-    "freeDaily": 6,
+    "freeCoins": 30,
+    "freeDaily": 10,
     "homeButton": 1,
     "goMultiplier": 2,
-    "wheelAdSpins": 2
+    "wheelAdSpins": 4
+  },
+  "sponsors": {
+    "puf-waffle": {
+      "active": true,
+      "name": "Oyunpuf",
+      "shop": "Puf Waffle",
+      "title": "Kovada Waffle",
+      "badge": "YENİ",
+      "color": "#c47a2c",
+      "color2": "#ffd166",
+      "text": "#ffffff",
+      "prices": {
+        "base": 25,
+        "sauce": 5,
+        "fruit": 8,
+        "extra": 6,
+        "drink": 7
+      },
+      "pack": {
+        "base": "waffle"
+      },
+      "contest": {
+        "id": "waffle-aralik-2026",
+        "title": "Waffle Yarışması",
+        "from": "2026-12-09T00:00:00+03:00",
+        "to": "2026-12-31T23:59:00+03:00",
+        "organizer": "Oyunpuf",
+        "prizes": [
+          {
+            "vip": 21,
+            "label": "1."
+          },
+          {
+            "vip": 14,
+            "label": "2."
+          },
+          {
+            "vip": 10,
+            "label": "3."
+          },
+          {
+            "vip": 7
+          },
+          {
+            "vip": 7
+          }
+        ],
+        "rules": []
+      }
+    }
   }
 }
