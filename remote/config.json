@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 7,
+  "version": 9,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -94,11 +94,11 @@
       "title": "Bilgi Yarışı",
       "emoji": "🧠",
       "color": "#8338ec",
-      "desc": "Soruyu en hızlı doğru bilen kazanır! 190+ soru",
+      "desc": "Soruyu en hızlı doğru bilen kazanır! 500+ soru",
       "url": "games/bilgi-yarisi.html",
-      "sha256": "3ced328cc23162e780ce217bc60dc10d8614304651e3334acffb46a4060f4d13",
+      "sha256": "ae6fd2ce4860c433c65fa7d3f6cd2f041f1c52b4af9ed5cdd0b4e5fb7aecb57d",
       "age": 4,
-      "version": 1,
+      "version": 2,
       "targetBase": 450,
       "targetGrowth": 1.06,
       "coinDiv": 15,
@@ -132,7 +132,7 @@
       }
     }
   ],
-  "publishedAt": "2026-12-09T02:46:46.000Z",
+  "publishedAt": "2026-12-19T21:19:05.797Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
