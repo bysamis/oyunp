@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 11,
+  "version": 12,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -67,8 +67,14 @@
   ],
   "catalog": {
     "order": [
+      "tavla",
+      "bubble",
       "wordday",
+      "worm",
+      "bus",
       "farm",
+      "hexa",
+      "cross",
       "triple",
       "parking",
       "hole",
@@ -148,7 +154,7 @@
       }
     }
   ],
-  "publishedAt": "2026-12-25T03:44:14.448Z",
+  "publishedAt": "2026-12-25T16:23:13.502Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
