@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 10,
+  "version": 11,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -67,6 +67,11 @@
   ],
   "catalog": {
     "order": [
+      "wordday",
+      "farm",
+      "triple",
+      "parking",
+      "hole",
       "bilgi-yarisi",
       "kartopu-savasi",
       "kutu-kapmaca"
@@ -143,7 +148,7 @@
       }
     }
   ],
-  "publishedAt": "2026-12-19T21:29:00.261Z",
+  "publishedAt": "2026-12-25T03:44:14.448Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
