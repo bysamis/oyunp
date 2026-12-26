@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 13,
+  "version": 14,
   "minAppVersion": "1.0.0",
   "updateUrl": "",
   "adPolicy": {
@@ -190,7 +190,7 @@
       }
     }
   ],
-  "publishedAt": "2026-12-26T19:20:30.322Z",
+  "publishedAt": "2026-12-26T22:08:43.163Z",
   "vipNudge": {
     "title": "Reklamsız oyna!",
     "text": "VIP ile reklam yok, ödüller anında ve coinler 2 kat.",
@@ -205,7 +205,7 @@
   },
   "sponsors": {
     "puf-waffle": {
-      "active": true,
+      "active": false,
       "name": "Oyunpuf",
       "shop": "Puf Waffle",
       "title": "Kovada Waffle",
